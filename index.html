@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regalos en familia</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Listas de deseos compartidas para una familia. Cada persona crea su perfil, cuenta lo que le gusta y apunta ideas de regalo en dos pestañas: hasta 25 euros y sin límite. Los demás pueden ver las ideas, abrir los enlaces y marcar en secreto lo que van a regalar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf4ef,#1a1013);--panel:light-dark(#ffffff,#26181c);--ink:light-dark(#2a1418,#f6e9e4);--mut:light-dark(#7c6267,#b89da2);
+--wine:#6e1630;--wine2:light-dark(#8c1e3e,#c2476a);--gold:#f3b33d;--line:light-dark(#ecdcd5,#3a252b);--soft:light-dark(#f6e6e2,#33202a);--ok:light-dark(#1d7a4c,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--wine);color:#fff;padding:28px 16px 0}
+.wrap{max-width:980px;margin:0 auto}
+header h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:8px 0 22px;color:#f4d6dc;max-width:60ch}
+.people{display:flex;gap:10px;overflow-x:auto;padding-bottom:18px;scrollbar-width:thin}
+.chip{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px 6px 6px;border-radius:999px;border:2px solid transparent;background:rgba(255,255,255,.12);color:#fff}
+.chip.on{background:#fff;color:var(--wine)}
+.chip.add{padding:6px 18px;border:2px dashed rgba(255,255,255,.55);background:none;font-weight:600}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 17px Sora,sans-serif;color:#fff;flex:none}
+.av.big{width:64px;height:64px;font-size:26px}
+main{padding:24px 16px 120px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.phead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.phead h2{font-size:clamp(28px,5vw,40px)}
+.rel{color:var(--mut);margin:4px 0 0}
+.grow{flex:1}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.btn.pri{background:var(--wine2);border-color:var(--wine2);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#3a1a00}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:15px}
+.sobre{font-size:17px;margin:18px 0 12px;white-space:pre-wrap}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tag{padding:6px 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:500}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
+.fact{background:var(--soft);border-radius:14px;padding:12px 14px}
+.fact b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.seg{display:flex;gap:6px;background:var(--soft);padding:6px;border-radius:16px;margin:26px 0 16px}
+.seg button{flex:1;min-height:52px;border:0;border-radius:12px;background:none;font-weight:600;font-size:16px}
+.seg button.on{background:var(--panel);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--wine2)}
+.seg span{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--line);font-size:13px}
+.ideas{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.idea h3{font:600 17px/1.35 Inter,sans-serif}
+.price{font:700 18px Sora,sans-serif;color:var(--wine2);white-space:nowrap;text-align:right}
+.idea .n{color:var(--mut);font-size:15px;grid-column:1/-1}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.acts a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.idea.res{opacity:.62}
+.resd{font-size:14px;font-weight:600;color:var(--ok)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.hero{display:grid;gap:18px;justify-items:start}
+.hero h2{font-size:clamp(28px,5vw,38px)}
+form label{display:block;font-weight:600;margin:18px 0 6px}
+form label small{font-weight:400;color:var(--mut)}
+input[type=text],input[type=url],input[type=number],textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:96px;resize:vertical}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.pick button.on{background:var(--wine2);border-color:var(--wine2);color:#fff}
+.row2{display:flex;gap:8px}
+.row2 input{flex:1}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.ed .full{grid-column:1/-1}
+.ed .del{justify-self:end;grid-column:1/-1;background:none;border:0;color:var(--wine2);font-weight:600;min-height:40px}
+.edlist{display:grid;gap:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;z-index:5}
+.bar .wrap{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.bar .msg{flex:1;color:var(--wine2);font-weight:600;font-size:15px}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 20px;border-radius:14px;font-weight:600;z-index:9;display:none}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
+@media(max-width:560px){.idea{grid-template-columns:1fr}.price{text-align:left}.ed{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.idea,.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Regalos en familia</h1>
+<p>Mira qué le hace ilusión a cada uno, con ideas de hasta 25 € y sin límite. Crea tu perfil y cuenta lo que te gusta.</p>
+<nav class="people" id="people" aria-label="Personas"></nav>
+</div></header>
+<main><div class="wrap" id="main"><div class="card empty" id="loading">Cargando las listas…</div></div></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GUSTOS=['Naturaleza','Montaña','Luz y ambiente','Decoración','Plantas','Tecnología','Deporte','Cocina','Viajes','Experiencias','Música','Cine y series','Moda','Belleza y cuidado','Juegos','Lectura','Manualidades','Mascotas'];
+const COLS=['#8c1e3e','#1f6f8b','#c0661a','#5a3e99','#2e7d4f','#b03a6a','#3c5a9a','#8a6d1e'];
+const JORGE={"nombre": "Jorge", "relacion": "", "sobre": "Me encanta la luz indirecta y el ambiente cálido en casa, la naturaleza y los paisajes de montañas nevadas. También grabo vídeos, así que me vienen bien cosas para grabar y para el escritorio.", "gustos": ["Naturaleza", "Montaña", "Luz y ambiente", "Decoración", "Tecnología", "Experiencias"], "tallas": "", "evitar": "Libros, cuadernos y agendas", "actualizado": 1797189500000, "ideas": [{"cat": "25", "id": "a01", "n": "Que sea grande y con fotos espectaculares: paisajes, montañas, bosques…", "p": 20, "t": "Calendario de pared 2027 con fotos de naturaleza", "url": "https://www.amazon.es/s?k=calendario+pared+2027+paisajes+naturaleza"}, {"cat": "25", "id": "a02", "n": "Luz indirecta muy ambiental para el salón o el dormitorio", "p": 18, "t": "Lámpara de puesta de sol (proyecta un halo naranja en la pared)", "url": "https://www.amazon.es/s?k=lampara+puesta+de+sol"}, {"cat": "25", "id": "a03", "n": "Luz indirecta rebotando en la pared; mejor si es wifi y se maneja con el móvil", "p": 20, "t": "Tira LED de colores para detrás de la tele o del escritorio", "url": "https://www.amazon.es/s?k=tira+led+rgb+wifi+tv"}, {"cat": "25", "id": "a04", "n": "Versión económica del cuadro; el marco aparte si se pasa de 25 €", "p": 25, "t": "Lámina de montañas nevadas (50 × 70 cm)", "url": "https://www.amazon.es/s?k=lamina+montanas+nevadas+50x70"}, {"cat": "25", "id": "a05", "n": "Luz cálida y bonita, se puede mover a cualquier sitio", "p": 25, "t": "Lámpara de mesa inalámbrica recargable (tipo seta o de cristal)", "url": "https://www.amazon.es/s?k=lampara+mesa+inalambrica+recargable+seta"}, {"cat": "25", "id": "a06", "n": "Llena el techo y las paredes de luz, muy de ambiente", "p": 25, "t": "Proyector de aurora boreal / cielo estrellado", "url": "https://www.amazon.es/s?k=proyector+aurora+boreal+estrellas"}, {"cat": "25", "id": "a07", "n": "Luz indirecta muy acogedora en pared, ventana o cabecero", "p": 15, "t": "Guirnalda o cortina de luces cálidas", "url": "https://www.amazon.es/s?k=cortina+luces+led+calida"}, {"cat": "25", "id": "a08", "n": "Luz cálida y suave, queda muy chula de decoración", "p": 20, "t": "Lámpara de luna 3D", "url": "https://www.amazon.es/s?k=lampara+luna+3d"}, {"cat": "25", "id": "a09", "n": "Para poner en una lámpara que ya tenga y cambiar el ambiente", "p": 15, "t": "Bombilla inteligente de colores wifi", "url": "https://www.amazon.es/s?k=bombilla+inteligente+wifi+colores+e27"}, {"cat": "25", "id": "a10", "n": "Luz naranja suave, muy de ambiente", "p": 20, "t": "Lámpara de sal del Himalaya", "url": "https://www.amazon.es/s?k=lampara+sal+himalaya"}, {"cat": "25", "id": "a11", "n": "Luz de colores y olor a bosque o eucalipto", "p": 22, "t": "Difusor de aromas con luz LED", "url": "https://www.amazon.es/s?k=difusor+aromas+luz+led"}, {"cat": "25", "id": "a12", "n": "Un toque de naturaleza en casa; mejor fácil de cuidar", "p": 20, "t": "Planta de interior bonita con maceta", "url": "https://www.amazon.es/s?k=planta+interior+natural+maceta"}, {"cat": "25", "id": "a13", "n": "Un pequeño paisaje natural para la mesa", "p": 25, "t": "Terrario con musgo y miniatura de montaña", "url": "https://www.amazon.es/s?k=terrario+musgo+preservado"}, {"cat": "25", "id": "a14", "n": "Para grabar shorts y reels", "p": 20, "t": "Trípode con soporte para móvil y mando bluetooth", "url": "https://www.amazon.es/s?k=tripode+movil+mando+bluetooth"}, {"cat": "25", "id": "a15", "n": "Para vídeos con buena luz", "p": 25, "t": "Luz LED de escritorio para grabar (tipo panel pequeño)", "url": "https://www.amazon.es/s?k=panel+luz+led+video+escritorio"}, {"cat": "25", "id": "a16", "n": "Para conectar disco, tarjeta SD y pantalla", "p": 25, "t": "Hub USB-C (HDMI + USB + lector de tarjetas)", "url": "https://www.amazon.es/s?k=hub+usb+c+hdmi+lector+tarjetas+sd"}, {"cat": "sin", "id": "b01", "n": "Este modelo exacto: esfera y correa como en el enlace", "p": 295, "t": "Reloj Tissot PR 100 40 mm (modelo T150.410.11.041.00)", "url": "https://www.tissotwatches.com/es-es/T1504101104100.html"}, {"cat": "sin", "id": "b02", "n": "Que sea espectacular: picos nevados, buena calidad de impresión y con marco", "p": 80, "t": "Cuadro grande de paisaje de montañas nevadas", "url": "https://www.amazon.es/s?k=cuadro+grande+montanas+nevadas+marco"}, {"cat": "sin", "id": "b03", "n": "Detrás de la tele o del monitor, luz indirecta de colores", "p": 130, "t": "Barras de luz Philips Hue Play (pack de 2)", "url": "https://www.amazon.es/s?k=philips+hue+play+pack+2"}, {"cat": "sin", "id": "b04", "n": "Luz indirecta en la esquina que tiñe toda la pared", "p": 100, "t": "Lámpara de pie de esquina RGB (tipo Govee)", "url": "https://www.amazon.es/s?k=lampara+pie+esquina+rgb+govee"}, {"cat": "sin", "id": "b05", "n": "Luz de pared decorativa, queda espectacular en el set de grabación", "p": 200, "t": "Paneles de luz Nanoleaf (hexágonos o líneas)", "url": "https://www.amazon.es/s?k=nanoleaf+shapes"}, {"cat": "sin", "id": "b06", "n": "Lámpara de sobremesa que lanza luz de color hacia la pared", "p": 100, "t": "Lámpara Philips Hue Iris o Hue Go", "url": "https://www.amazon.es/s?k=philips+hue+iris"}, {"cat": "sin", "id": "b07", "n": "Una pieza bonita que dé luz cálida hacia la pared o el techo", "p": 150, "t": "Lámpara de diseño de luz indirecta", "url": "https://www.amazon.es/s?k=lampara+dise%C3%B1o+luz+indirecta"}, {"cat": "sin", "id": "b08", "n": "Una o dos noches, mejor con vistas a montañas nevadas", "p": 200, "t": "Escapada a una cabaña en la montaña", "url": "https://www.google.com/search?q=escapada+caba%C3%B1a+monta%C3%B1a+regalo"}, {"cat": "sin", "id": "b09", "n": "Plan de montaña en invierno", "p": 60, "t": "Excursión guiada con raquetas de nieve", "url": "https://www.google.com/search?q=ruta+guiada+raquetas+de+nieve"}, {"cat": "sin", "id": "b10", "n": "Decoración de pared con relieve de montañas", "p": 120, "t": "Mapa topográfico de montañas en madera o relieve", "url": "https://www.amazon.es/s?k=mapa+topografico+madera+montanas"}, {"cat": "sin", "id": "b11", "n": "Te despierta con luz que sube poco a poco", "p": 100, "t": "Despertador con simulación de amanecer (tipo Philips Wake-up Light)", "url": "https://www.amazon.es/s?k=despertador+simulador+amanecer+philips"}, {"cat": "sin", "id": "b12", "n": "Para el set de grabación de YouTube", "p": 120, "t": "Kit de iluminación para vídeo (2 softbox o paneles)", "url": "https://www.amazon.es/s?k=kit+iluminacion+video+softbox"}, {"cat": "sin", "id": "b13", "n": "Ilumina la mesa sin reflejos en la pantalla", "p": 100, "t": "Barra de luz para monitor (tipo BenQ ScreenBar)", "url": "https://www.amazon.es/s?k=benq+screenbar"}, {"cat": "sin", "id": "b14", "n": "Para concentrarse y editar", "p": 300, "t": "Auriculares con cancelación de ruido Sony WH-1000XM5", "url": "https://www.amazon.es/s?k=sony+wh-1000xm5"}, {"cat": "sin", "id": "b15", "n": "Botones para atajos de edición y grabación", "p": 150, "t": "Stream Deck (Elgato)", "url": "https://www.amazon.es/s?k=elgato+stream+deck"}, {"cat": "sin", "id": "b16", "n": "Muy cómodo para trabajar muchas horas", "p": 100, "t": "Ratón Logitech MX Master 3S", "url": "https://www.amazon.es/s?k=logitech+mx+master+3s"}, {"cat": "sin", "id": "b17", "n": "Más espacio para editar y trabajar", "p": 150, "t": "Brazo para monitor o segundo monitor", "url": "https://www.amazon.es/s?k=brazo+monitor+escritorio"}, {"cat": "sin", "id": "b18", "n": "Probar antes si es posible", "p": 300, "t": "Silla ergonómica de oficina", "url": "https://www.amazon.es/s?k=silla+ergonomica+oficina"}, {"cat": "sin", "id": "b19", "n": "La cantidad que queráis por transferencia o Bizum; se invierte en el fondo indexado", "p": "", "t": "Aportación a mi cartera de inversión", "url": ""}]};
+const ENDPOINT='https://script.google.com/macros/s/AKfycbyhc7FoedVgWMdG4f30BK9s1AwFK3kSVkhgphFLe8bCkHoc6TpeiGI1YDG_VO8KyTcK/exec';
+const S=true;
+async function api(body){const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'text/plain;charset=utf-8'}});return r.json()}
+let ok=false;
+let perfiles={},reservas={};
+let sel=null,tab='25',mode='view',draft=null,editId=null,loaded=false,saving=false;
+let yo=null,welcome=false,sugerido='';
+const LS='regalos_yo';
+const setYo=id=>{yo=id;try{id?localStorage.setItem(LS,id):localStorage.removeItem(LS)}catch(e){}};
+const norm=t=>String(t||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const isMine=id=>!!id&&(id===yo);
+
+const colorOf=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
+const ini=n=>(String(n||'?').trim()[0]||'?').toUpperCase();
+const eur=p=>p===''||p==null||isNaN(+p)?'':(+p).toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:+p%1?2:0});
+const okUrl=u=>/^https:\/\//i.test(u||'');
+const order=()=>Object.keys(perfiles).sort((a,b)=>(a===yo?-1:b===yo?1:0)||String(perfiles[a].nombre).localeCompare(String(perfiles[b].nombre),'es'));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+
+function renderPeople(){
+  const ids=order();
+  let h=ids.map(id=>`<button class="chip${id===sel&&mode==='view'?' on':''}" data-p="${esc(id)}"><span class="av" style="background:${colorOf(id)}">${esc(ini(perfiles[id].nombre))}</span>${esc(perfiles[id].nombre||'Sin nombre')}${id===yo?' (tú)':''}</button>`).join('');
+  if(loaded&&ok)h+=`<button class="chip add" data-who>${yo?'Cambiar quién soy':'¿Quién eres?'}</button>`;
+  $('#people').innerHTML=h;
+}
+
+function renderMain(){
+  const m=$('#main');
+  if(mode==='edit'){m.innerHTML=formHtml();bindForm();renderBar();return}
+  $('.bar')?.remove();
+  if(!loaded){m.innerHTML='<div class="card empty">Cargando las listas…</div>';return}
+  if(!ok){m.innerHTML='<div class="card empty">No se han podido cargar las listas. Recarga la página en un momento.</div>';return}
+  if(welcome||(!yo&&!sel)){
+    const ids=order();
+    m.innerHTML=`<div class="card hero"><h2>Hola, ¿quién eres?</h2>
+    <p style="margin:0">${ids.length?'Si ya estás en la lista, tócate. Si no, escribe tu nombre y crea tu perfil.':'Escribe tu nombre y crea tu perfil.'}</p>
+    ${ids.length?`<div class="pick">${ids.map(id=>`<button type="button" data-soy="${esc(id)}">Soy ${esc(perfiles[id].nombre||'Sin nombre')}</button>`).join('')}</div>`:''}
+    <form id="nuevo" style="width:100%"><label for="nn">Soy nuevo/a, me llamo…</label><div class="row2"><input type="text" id="nn" placeholder="Tu nombre" autocomplete="given-name" ><button class="btn gold">Crear mi perfil</button></div></form>
+    <button class="btn" data-mirar>Solo quiero mirar</button></div>`;
+    $('#nuevo').addEventListener('submit',e=>{e.preventDefault();const n=$('#nn').value.trim();if(!n){$('#nn').focus();return}welcome=false;const ex=order().find(id=>norm(perfiles[id].nombre)===norm(n));if(ex){setYo(ex);sel=ex;tab='25';render();toast('¡Hola, '+perfiles[ex].nombre+'! Ya estabas en la lista')}else startEdit(uid(),n)});
+    return}
+  const p=perfiles[sel];
+  if(!p){
+    m.innerHTML=`<div class="card hero"><h2>${!yo?'Crea tu perfil en un minuto':'Elige a quién quieres regalar'}</h2>
+    <p>${!yo?'Cuenta un poco de ti, marca lo que te gusta y apunta ideas de regalo: hasta 25 € y sin límite. Al darle a Enviar, tu familia ya podrá verlo.':'Toca un nombre arriba para ver sus gustos y sus ideas de regalo.'}</p>
+    ${!yo?'<button class="btn gold" data-who>Crear mi perfil</button>':''}</div>`;return}
+  const mine=isMine(sel);
+  const list=(p.ideas||[]).filter(i=>(i.cat||'25')===tab);
+  const n25=(p.ideas||[]).filter(i=>(i.cat||'25')==='25').length,nS=(p.ideas||[]).length-n25;
+  const facts=[['Tallas',p.tallas],['Mejor que no',p.evitar]].filter(f=>f[1]);
+  const invite=!yo?`<div class="card hero" style="margin-bottom:16px;background:var(--soft)"><h3 style="font-size:22px">¿Y tú qué quieres?</h3><p style="margin:0">Crea tu perfil: cuenta lo que te gusta y apunta ideas de hasta 25 € y sin límite.</p><button class="btn gold" data-who>Crear mi perfil</button></div>`:'';
+  m.innerHTML=invite+`<div class="card">
+   <div class="phead"><span class="av big" style="background:${colorOf(sel)}">${esc(ini(p.nombre))}</span>
+   <div class="grow"><h2>${esc(p.nombre)}</h2>${p.relacion?`<p class="rel">${esc(p.relacion)}</p>`:''}</div>
+   ${mine?`<button class="btn" data-edit="${esc(sel)}">Editar perfil</button>`:''}</div>
+   ${p.sobre?`<p class="sobre">${esc(p.sobre)}</p>`:''}
+   ${(p.gustos||[]).length?`<div class="tags">${p.gustos.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>`:''}
+   ${facts.length?`<div class="facts">${facts.map(f=>`<div class="fact"><b>${f[0]}</b>${esc(f[1])}</div>`).join('')}</div>`:''}
+   ${mine?'<p class="note">Tu familia puede marcar lo que te va a regalar. Tú no lo verás, para no estropear la sorpresa.</p>':''}
+  </div>
+  <div class="seg" role="tablist"><button role="tab" data-tab="25" class="${tab==='25'?'on':''}">Hasta 25 €<span>${n25}</span></button><button role="tab" data-tab="sin" class="${tab==='sin'?'on':''}">Sin límite<span>${nS}</span></button></div>
+  ${list.length?`<ul class="ideas">${list.map(i=>ideaHtml(i,mine)).join('')}</ul>`:`<div class="card empty">${mine?'Aún no tienes ideas aquí. <br><br><button class="btn pri" data-edit="'+esc(sel)+'">Añadir ideas</button>':'Todavía no hay ideas en esta pestaña. Fíjate en sus gustos de arriba.'}</div>`}`;
+}
+
+function ideaHtml(i,mine){
+  const r=reservas[sel+'__'+i.id];
+  let act='';
+  if(!mine){
+    if(!r)act=`<button class="btn sm gold" data-res="${esc(i.id)}">Lo regalo yo</button>`;
+    else if(r.por===yo)act=`<span class="resd">Lo regalas tú</span><button class="btn sm" data-unres="${esc(i.id)}">Deshacer</button>`;
+    else act=`<span class="resd">Ya lo regala ${esc(perfiles[r.por]?.nombre||r.nombre||'alguien')}</span>`;
+  }
+  return `<li class="idea${!mine&&r&&r.por!==yo?' res':''}"><h3>${esc(i.t)}</h3><div class="price">${esc(eur(i.p))}</div>
+  ${i.n?`<div class="n">${esc(i.n)}</div>`:''}
+  <div class="acts">${okUrl(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener">Ver dónde comprarlo ↗</a>`:''}${act}</div></li>`;
+}
+
+/* ---------- formulario ---------- */
+function startEdit(id,nombre){
+  const p=perfiles[id];
+  editId=id;
+  draft=p?JSON.parse(JSON.stringify(p)):{nombre:nombre||'',relacion:'',sobre:'',gustos:[],tallas:'',evitar:'',ideas:[]};
+  draft.ideas=(draft.ideas||[]).map(i=>({...i,cat:i.cat||'25'}));
+  if(!draft.ideas.length)draft.ideas=[{id:uid(),t:'',p:'',url:'',n:'',cat:'25'},{id:uid(),t:'',p:'',url:'',n:'',cat:'sin'}];
+  mode='edit';render();scrollTo(0,0);
+}
+function formHtml(){
+  const extra=(draft.gustos||[]).filter(g=>!GUSTOS.includes(g));
+  return `<form class="card" id="f" novalidate>
+  <h2>${perfiles[editId]?'Editar perfil':'Tu perfil'}</h2>
+  <label for="nombre">¿Cómo te llamas?</label><input type="text" id="nombre" value="${esc(draft.nombre)}" placeholder="Por ejemplo, Lucía" autocomplete="given-name">
+  <label for="relacion">¿Quién eres en la familia? <small>(opcional)</small></label><input type="text" id="relacion" value="${esc(draft.relacion)}" placeholder="Hermano, novia, padre…">
+  <label for="sobre">Cuéntanos un poco de ti</label><textarea id="sobre" placeholder="Qué haces en tu tiempo libre, qué te ilusiona, qué estilo te gusta…">${esc(draft.sobre)}</textarea>
+  <label>¿Qué tipo de cosas te gustan? <small>Toca todas las que quieras</small></label>
+  <div class="pick" id="pick">${[...GUSTOS,...extra].map(g=>`<button type="button" data-g="${esc(g)}" class="${draft.gustos.includes(g)?'on':''}" aria-pressed="${draft.gustos.includes(g)}">${esc(g)}</button>`).join('')}</div>
+  <div class="row2" style="margin-top:10px"><input type="text" id="otro" placeholder="Añade otro gusto…"><button type="button" class="btn" id="addg">Añadir</button></div>
+  <label for="tallas">Tallas <small>(ropa, calzado, anillo…)</small></label><input type="text" id="tallas" value="${esc(draft.tallas)}" placeholder="Camiseta M, pantalón 42, zapatillas 43">
+  <label for="evitar">Mejor que no me regaléis… <small>(opcional)</small></label><input type="text" id="evitar" value="${esc(draft.evitar)}" placeholder="Colonias, ropa sin probar…">
+  <label>Ideas de regalo</label>
+  <div class="seg"><button type="button" data-etab="25" class="${tab==='25'?'on':''}">Hasta 25 €</button><button type="button" data-etab="sin" class="${tab==='sin'?'on':''}">Sin límite</button></div>
+  <div class="edlist" id="edlist">${edRows()}</div>
+  <button type="button" class="btn" id="addi" style="margin-top:12px">＋ Añadir otra idea</button>
+  <p class="hint">Si pones un enlace, que empiece por https://</p>
+  </form>`;
+}
+function edRows(){
+  const rows=draft.ideas.filter(i=>i.cat===tab);
+  if(!rows.length)return '<p class="hint">Sin ideas en esta pestaña todavía.</p>';
+  return rows.map(i=>`<div class="ed" data-i="${esc(i.id)}">
+   <input type="text" data-k="t" value="${esc(i.t)}" placeholder="Qué te gustaría" aria-label="Qué te gustaría">
+   <input type="number" data-k="p" value="${esc(i.p)}" placeholder="€ aprox." min="0" step="1" inputmode="decimal" aria-label="Precio aproximado">
+   <input class="full" type="url" data-k="url" value="${esc(i.url)}" placeholder="Enlace (opcional)" aria-label="Enlace">
+   <input class="full" type="text" data-k="n" value="${esc(i.n)}" placeholder="Detalles: color, modelo, talla… (opcional)" aria-label="Detalles">
+   <button type="button" class="del" data-del="${esc(i.id)}">Quitar</button></div>`).join('');
+}
+function bindForm(){
+  const f=$('#f');
+  ['nombre','relacion','sobre','tallas','evitar'].forEach(k=>$('#'+k).addEventListener('input',e=>{draft[k]=e.target.value;if(k==='nombre')renderBar()}));
+  $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;const on=!draft.gustos.includes(g);draft.gustos=on?[...draft.gustos,g]:draft.gustos.filter(x=>x!==g);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const addG=()=>{const v=$('#otro').value.trim();if(!v)return;if(!draft.gustos.includes(v))draft.gustos.push(v);const fy=scrollY;$('#main').innerHTML=formHtml();bindForm();scrollTo(0,fy);$('#otro').focus()};
+  $('#addg').addEventListener('click',addG);
+  $('#otro').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addG()}});
+  const el=$('#edlist');
+  el.addEventListener('input',e=>{const r=e.target.closest('[data-i]');const k=e.target.dataset.k;if(!r||!k)return;const it=draft.ideas.find(x=>x.id===r.dataset.i);if(it)it[k]=e.target.value});
+  el.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;draft.ideas=draft.ideas.filter(x=>x.id!==d.dataset.del);el.innerHTML=edRows()});
+  $('#addi').addEventListener('click',()=>{const it={id:uid(),t:'',p:'',url:'',n:'',cat:tab};draft.ideas.push(it);el.innerHTML=edRows();el.querySelector(`[data-i="${it.id}"] input`)?.focus()});
+  f.querySelectorAll('[data-etab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.etab;f.querySelectorAll('[data-etab]').forEach(x=>x.classList.toggle('on',x===b));el.innerHTML=edRows()}));
+  f.addEventListener('submit',e=>{e.preventDefault();save()});
+}
+function renderBar(){
+  let b=$('.bar');
+  if(!b){b=document.createElement('div');b.className='bar';b.innerHTML='<div class="wrap"><span class="msg" id="bmsg"></span><button class="btn" id="cancel">Cancelar</button><button class="btn pri" id="send">Enviar</button></div>';document.body.append(b);
+    $('#cancel').addEventListener('click',()=>{mode='view';draft=null;if(!perfiles[editId]&&!yo)welcome=true;render()});
+    $('#send').addEventListener('click',save)}
+  $('#send').textContent=saving?'Enviando…':'Enviar';$('#send').disabled=saving;
+}
+async function save(){
+  if(saving)return;
+  const msg=$('#bmsg');
+  if(!draft.nombre.trim()){msg.textContent='Falta tu nombre';$('#nombre').focus();return}
+  const bad=draft.ideas.find(i=>i.url&&!okUrl(i.url.trim()));
+  if(bad){msg.textContent='Algún enlace no empieza por https://';return}
+  const data={nombre:draft.nombre.trim(),relacion:draft.relacion.trim(),sobre:draft.sobre.trim(),gustos:draft.gustos,tallas:draft.tallas.trim(),evitar:draft.evitar.trim(),
+    ideas:draft.ideas.filter(i=>String(i.t).trim()).map(i=>({id:i.id,t:String(i.t).trim(),p:i.p===''||i.p==null?'':+i.p,url:String(i.url||'').trim(),n:String(i.n||'').trim(),cat:i.cat})),actualizado:Date.now()};
+  saving=true;renderBar();msg.textContent='';
+  const existed=!!perfiles[editId];
+  try{const rr=await api({op:'set',key:'perfil:'+editId,value:JSON.stringify(data)});if(!rr.ok)throw new Error(rr.error||'no');perfiles[editId]=data;if(!existed)setYo(editId);sel=editId;mode='view';draft=null;saving=false;render();scrollTo(0,0);toast(existed?'¡Perfil guardado!':'¡Enviado! Tu familia ya puede verlo')}
+  catch(err){saving=false;renderBar();msg.textContent='No se ha podido guardar. Prueba otra vez.'}
+}
+
+async function reserve(itemId,on){
+  if(!yo){welcome=true;render();scrollTo(0,0);toast('Primero dinos quién eres');return}
+  const k='res:'+sel+':'+itemId,mk=sel+'__'+itemId;
+  try{
+    if(on){
+      const v={perfil:sel,item:itemId,por:yo,nombre:perfiles[yo]?.nombre||'',cuando:Date.now()};
+      const rr=await api({op:'reservar',key:k,value:JSON.stringify(v),por:yo});
+      if(!rr.ok&&rr.cogido){reservas[mk]=rr.cogido;renderMain();toast('Vaya, ya lo había cogido '+(perfiles[rr.cogido.por]?.nombre||rr.cogido.nombre||'alguien'));return}
+      if(!rr.ok)throw new Error(rr.error);
+      reservas[mk]=v;toast('¡Apuntado! Solo lo veis los demás')
+    }else{const rr=await api({op:'quitar',key:k,por:yo});if(!rr.ok)throw new Error(rr.error);delete reservas[mk]}
+    renderMain();
+  }catch(e){toast('No se ha podido guardar. Prueba otra vez')}
+}
+
+function render(){renderPeople();renderMain()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-p],[data-who],[data-soy],[data-mirar],[data-edit],[data-tab],[data-res],[data-unres]');if(!t)return;
+  if(t.dataset.p!==undefined){if(mode==='edit')return;welcome=false;sel=t.dataset.p;tab='25';render()}
+  else if(t.dataset.who!==undefined){if(mode==='edit')return;welcome=true;render();scrollTo(0,0)}
+  else if(t.dataset.soy){setYo(t.dataset.soy);welcome=false;sel=yo;tab='25';render();toast('¡Hola, '+(perfiles[yo]?.nombre||'')+'!')}
+  else if(t.dataset.mirar!==undefined){welcome=false;sel=sel||order()[0]||null;render()}
+  else if(t.dataset.edit!==undefined)startEdit(t.dataset.edit);
+  else if(t.dataset.tab){tab=t.dataset.tab;renderMain()}
+  else if(t.dataset.res)reserve(t.dataset.res,true);
+  else if(t.dataset.unres)reserve(t.dataset.unres,false);
+});
+
+async function load(){
+  const r=await fetch(ENDPOINT+(ENDPOINT.includes('?')?'&':'?')+'t='+Date.now());const d=await r.json();
+  const p={},rs={};
+  for(const [k,v] of Object.entries(d.datos||{})){let o;try{o=JSON.parse(v)}catch(e){continue}
+    if(k.startsWith('perfil:')&&o&&o.nombre)p[k.slice(7)]=o;
+    else if(k.startsWith('res:')&&o&&o.perfil&&o.item)rs[o.perfil+'__'+o.item]=o}
+  if(!p.jorge)p.jorge=JORGE;
+  perfiles=p;reservas=rs;
+}
+
+(async()=>{
+  const timer=setTimeout(()=>{if(!loaded){loaded=true;render()}},15000);
+  try{yo=localStorage.getItem(LS)}catch(e){}
+  try{await load();ok=true}catch(e){ok=false}
+  clearTimeout(timer);loaded=true;
+  if(yo&&!perfiles[yo])yo=null;
+  sel=yo||null;render();
+  setInterval(async()=>{if(mode!=='view'||welcome||document.hidden)return;try{await load();ok=true;if(sel&&!perfiles[sel])sel=null;render()}catch(e){}},30000);
+})();
+}
+</script>
+</body>
+</html>
