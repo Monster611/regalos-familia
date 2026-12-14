@@ -158,7 +158,7 @@ function renderMain(){
   const list=(p.ideas||[]).filter(i=>(i.cat||'25')===tab);
   const n25=(p.ideas||[]).filter(i=>(i.cat||'25')==='25').length,nS=(p.ideas||[]).length-n25;
   const facts=[['Tallas',p.tallas],['Mejor que no',p.evitar]].filter(f=>f[1]);
-  const invite=!yo?`<div class="card hero" style="margin-bottom:16px;background:var(--soft)"><h3 style="font-size:22px">¿Y tú qué quieres?</h3><p style="margin:0">Crea tu perfil: cuenta lo que te gusta y apunta ideas de hasta 25 € y sin límite.</p><button class="btn gold" data-who>Crear mi perfil</button></div>`:'';
+  const invite=!yo?`<div class="card hero" style="margin-bottom:16px;background:var(--soft)"><h3 style="font-size:22px">¿Y tú qué quieres?</h3><p style="margin:0">Pon tu nombre y apunta lo que te gusta. Es un momento.</p><button class="btn gold" data-who>Apuntar lo mío</button></div>`:'';
   m.innerHTML=invite+`<div class="card">
    <div class="phead"><span class="av big" style="background:${colorOf(sel)}">${esc(ini(p.nombre))}</span>
    <div class="grow"><h2>${mine?'Tu lista, '+esc(p.nombre):esc(p.nombre)}</h2>${p.relacion?`<p class="rel">${esc(p.relacion)}</p>`:''}</div>
@@ -195,7 +195,7 @@ async function crear(n){
 }
 function tituloDeUrl(url){
   try{const u=new URL(url);const seg=u.pathname.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return x}}).filter(x=>x.length>3&&!/^[\d.]+$/.test(x)&&!/^(dp|gp|product|products|item|itm|p|s|es|es-es|ref=.*)$/i.test(x)&&!/^[A-Z0-9]{10}$/.test(x))
-    .sort((a,b)=>b.length-a.length)[0]||'';const t=seg.replace(/\.html?$/,'').replace(/[-_+]+/g,' ').replace(/\s+/g,' ').trim();
+    .sort((a,b)=>b.length-a.length)[0]||'';const t=seg.replace(/\.html?$/,'').replace(/[-_+]+/g,' ').split(' ').filter(w=>!/^[a-z]{0,2}\d{4,}$/i.test(w)).join(' ').replace(/\s+/g,' ').trim();
     return t?(t.charAt(0).toUpperCase()+t.slice(1)).slice(0,80):'Algo de '+u.hostname.replace(/^www\./,'')}catch(e){return 'Enlace'}
 }
 let anadiendo=false;
