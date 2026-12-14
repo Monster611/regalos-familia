@@ -79,6 +79,15 @@ textarea{min-height:96px;resize:vertical}
 .bar .wrap{display:flex;gap:10px;justify-content:flex-end;align-items:center}
 .bar .msg{flex:1;color:var(--wine2);font-weight:600;font-size:15px}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 20px;border-radius:14px;font-weight:600;z-index:9;display:none}
+.qa{display:grid;gap:10px;margin-top:18px}
+.qa label{font:700 20px/1.25 Sora,Inter,sans-serif}
+.qa input{font-size:18px;padding:16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);width:100%}
+.qa input:focus{border-color:var(--gold)}
+.addbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.addbtns .btn{min-height:56px;font-size:17px}
+.pick.big button{min-height:56px;padding:10px 22px;font-size:18px;font-weight:600}
+.linkbtn{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:15px;padding:8px 0;min-height:40px}
+.lista-hint{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin:0 0 12px}
 .note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
 @media(max-width:560px){.idea{grid-template-columns:1fr}.price{text-align:left}.ed{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.idea,.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
@@ -87,7 +96,7 @@ textarea{min-height:96px;resize:vertical}
 <body>
 <header><div class="wrap">
 <h1>Regalos en familia</h1>
-<p>Mira qué le hace ilusión a cada uno, con ideas de hasta 25 € y sin límite. Crea tu perfil y cuenta lo que te gusta.</p>
+<p>Apunta lo que te gusta y mira qué regalar a los demás.</p>
 <nav class="people" id="people" aria-label="Personas"></nav>
 </div></header>
 <main><div class="wrap" id="main"><div class="card empty" id="loading">Cargando las listas…</div></div></main>
@@ -135,11 +144,10 @@ function renderMain(){
   if(welcome||(!yo&&!sel)){
     const ids=order();
     m.innerHTML=`<div class="card hero"><h2>Hola, ¿quién eres?</h2>
-    <p style="margin:0">${ids.length?'Si ya estás en la lista, tócate. Si no, escribe tu nombre y crea tu perfil.':'Escribe tu nombre y crea tu perfil.'}</p>
-    ${ids.length?`<div class="pick">${ids.map(id=>`<button type="button" data-soy="${esc(id)}">Soy ${esc(perfiles[id].nombre||'Sin nombre')}</button>`).join('')}</div>`:''}
-    <form id="nuevo" style="width:100%"><label for="nn">Soy nuevo/a, me llamo…</label><div class="row2"><input type="text" id="nn" placeholder="Tu nombre" autocomplete="given-name" ><button class="btn gold">Crear mi perfil</button></div></form>
-    <button class="btn" data-mirar>Solo quiero mirar</button></div>`;
-    $('#nuevo').addEventListener('submit',e=>{e.preventDefault();const n=$('#nn').value.trim();if(!n){$('#nn').focus();return}welcome=false;const ex=order().find(id=>norm(perfiles[id].nombre)===norm(n));if(ex){setYo(ex);sel=ex;tab='25';render();toast('¡Hola, '+perfiles[ex].nombre+'! Ya estabas en la lista')}else startEdit(uid(),n)});
+    ${ids.length?`<p style="margin:0">Toca tu nombre:</p><div class="pick big">${ids.map(id=>`<button type="button" data-soy="${esc(id)}">Soy ${esc(perfiles[id].nombre||'Sin nombre')}</button>`).join('')}</div>`:''}
+    <form id="nuevo" style="width:100%"><label for="nn">${ids.length?'¿No sales? Escribe tu nombre:':'Escribe tu nombre:'}</label><div class="row2"><input type="text" id="nn" placeholder="Tu nombre" autocomplete="given-name" ><button class="btn gold" id="nnb">Entrar</button></div></form>
+    <button class="linkbtn" data-mirar>Solo quiero mirar</button></div>`;
+    $('#nuevo').addEventListener('submit',e=>{e.preventDefault();const n=$('#nn').value.trim();if(!n){$('#nn').focus();return}welcome=false;const ex=order().find(id=>norm(perfiles[id].nombre)===norm(n));if(ex){setYo(ex);sel=ex;tab='25';render();toast('¡Hola, '+perfiles[ex].nombre+'! Ya estabas en la lista')}else crear(n)});
     return}
   const p=perfiles[sel];
   if(!p){
@@ -153,28 +161,70 @@ function renderMain(){
   const invite=!yo?`<div class="card hero" style="margin-bottom:16px;background:var(--soft)"><h3 style="font-size:22px">¿Y tú qué quieres?</h3><p style="margin:0">Crea tu perfil: cuenta lo que te gusta y apunta ideas de hasta 25 € y sin límite.</p><button class="btn gold" data-who>Crear mi perfil</button></div>`:'';
   m.innerHTML=invite+`<div class="card">
    <div class="phead"><span class="av big" style="background:${colorOf(sel)}">${esc(ini(p.nombre))}</span>
-   <div class="grow"><h2>${esc(p.nombre)}</h2>${p.relacion?`<p class="rel">${esc(p.relacion)}</p>`:''}</div>
-   ${mine?`<button class="btn" data-edit="${esc(sel)}">Editar perfil</button>`:''}</div>
+   <div class="grow"><h2>${mine?'Tu lista, '+esc(p.nombre):esc(p.nombre)}</h2>${p.relacion?`<p class="rel">${esc(p.relacion)}</p>`:''}</div>
+   </div>
    ${p.sobre?`<p class="sobre">${esc(p.sobre)}</p>`:''}
    ${(p.gustos||[]).length?`<div class="tags">${p.gustos.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>`:''}
    ${facts.length?`<div class="facts">${facts.map(f=>`<div class="fact"><b>${f[0]}</b>${esc(f[1])}</div>`).join('')}</div>`:''}
-   ${mine?'<p class="note">Tu familia puede marcar lo que te va a regalar. Tú no lo verás, para no estropear la sorpresa.</p>':''}
+   ${mine?`<div class="qa"><label for="qa">¿Qué te gustaría que te regalaran?</label>
+     <input type="text" id="qa" placeholder="Escribe cualquier cosa o pega un enlace" enterkeyhint="done">
+     <div class="addbtns"><button class="btn gold" data-add="25">＋ Hasta 25 €</button><button class="btn pri" data-add="sin">＋ Más de 25 €</button></div>
+     <p class="hint" style="margin:0">Se guarda solo. Los demás verán enlaces para comprarlo y lo que marquen para regalarte no lo verás tú 🤫</p></div>
+     <button class="linkbtn" data-edit="${esc(sel)}">Añadir gustos, tallas o cosas que no quieres (opcional)</button>`:''}
   </div>
   <div class="seg" role="tablist"><button role="tab" data-tab="25" class="${tab==='25'?'on':''}">Hasta 25 €<span>${n25}</span></button><button role="tab" data-tab="sin" class="${tab==='sin'?'on':''}">Sin límite<span>${nS}</span></button></div>
-  ${list.length?`<ul class="ideas">${list.map(i=>ideaHtml(i,mine)).join('')}</ul>`:`<div class="card empty">${mine?'Aún no tienes ideas aquí. <br><br><button class="btn pri" data-edit="'+esc(sel)+'">Añadir ideas</button>':'Todavía no hay ideas en esta pestaña. Fíjate en sus gustos de arriba.'}</div>`}`;
+  ${!mine&&list.length?'<p class="lista-hint">¿Vas a regalarle algo? Toca <b>🎁 Lo regalo yo</b> y nadie más lo comprará. '+esc(p.nombre)+' no lo verá.</p>':''}
+  ${list.length?`<ul class="ideas">${list.map(i=>ideaHtml(i,mine)).join('')}</ul>`:`<div class="card empty">${mine?'Aún no has apuntado nada aquí. Escribe arriba tu primera idea 👆':'Todavía no hay ideas en esta pestaña. Mira la otra o fíjate en sus gustos de arriba.'}</div>`}`;
 }
 
+function enlaces(i){
+  const q=encodeURIComponent(String(i.t||'').slice(0,120));
+  let h='';
+  if(okUrl(i.url))h+=`<a href="${esc(i.url)}" target="_blank" rel="noopener">Ver el que quiere ↗</a>`;
+  else if(q)h+=`<a href="https://www.amazon.es/s?k=${q}" target="_blank" rel="noopener">Buscar en Amazon ↗</a>`;
+  if(q)h+=`<a href="https://www.google.com/search?tbm=shop&q=${q}" target="_blank" rel="noopener">Comparar precios ↗</a>`;
+  return h;
+}
+const vacio=n=>({nombre:n,relacion:'',sobre:'',gustos:[],tallas:'',evitar:'',ideas:[],actualizado:Date.now()});
+async function guardarPerfil(id,p){const rr=await api({op:'set',key:'perfil:'+id,value:JSON.stringify(p)});if(!rr.ok)throw new Error(rr.error||'no');perfiles[id]=p}
+async function crear(n){
+  const b=$('#nnb');if(b){b.disabled=true;b.textContent='Entrando…'}
+  const id=uid();
+  try{await guardarPerfil(id,vacio(n.charAt(0).toUpperCase()+n.slice(1)));setYo(id);welcome=false;sel=id;tab='25';render();scrollTo(0,0);setTimeout(()=>$('#qa')?.focus(),50);toast('¡Hola, '+perfiles[id].nombre+'! Apunta lo que te gusta')}
+  catch(e){if(b){b.disabled=false;b.textContent='Entrar'}toast('No se ha podido guardar. Prueba otra vez')}
+}
+function tituloDeUrl(url){
+  try{const u=new URL(url);const seg=u.pathname.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return x}}).filter(x=>x.length>3&&!/^[\d.]+$/.test(x)&&!/^(dp|gp|product|products|item|itm|p|s|es|es-es|ref=.*)$/i.test(x)&&!/^[A-Z0-9]{10}$/.test(x))
+    .sort((a,b)=>b.length-a.length)[0]||'';const t=seg.replace(/\.html?$/,'').replace(/[-_+]+/g,' ').replace(/\s+/g,' ').trim();
+    return t?(t.charAt(0).toUpperCase()+t.slice(1)).slice(0,80):'Algo de '+u.hostname.replace(/^www\./,'')}catch(e){return 'Enlace'}
+}
+let anadiendo=false;
+async function addIdea(cat){
+  const inp=$('#qa');if(!inp||anadiendo)return;const v=inp.value.trim();if(!v){inp.focus();toast('Escribe primero qué te gustaría');return}
+  const m=v.match(/https?:\/\/\S+/);const url=m&&okUrl(m[0])?m[0]:'';
+  let t=(url?v.replace(m[0],''):v).replace(/\s+/g,' ').trim();if(!t&&url)t=tituloDeUrl(url);
+  t=t.charAt(0).toUpperCase()+t.slice(1);
+  const p=JSON.parse(JSON.stringify(perfiles[yo]));p.ideas=[...(p.ideas||[]),{id:uid(),t:t.slice(0,200),p:'',url,n:'',cat}];p.actualizado=Date.now();
+  anadiendo=true;inp.value='';
+  try{await guardarPerfil(yo,p);tab=cat;renderMain();$('#qa')?.focus();toast('¡Apuntado!')}
+  catch(e){const i2=$('#qa');if(i2)i2.value=v;toast('No se ha podido guardar. Prueba otra vez')}
+  anadiendo=false;
+}
+async function delIdea(id){
+  const p=JSON.parse(JSON.stringify(perfiles[yo]));p.ideas=(p.ideas||[]).filter(x=>x.id!==id);p.actualizado=Date.now();
+  try{await guardarPerfil(yo,p);renderMain()}catch(e){toast('No se ha podido quitar')}
+}
 function ideaHtml(i,mine){
   const r=reservas[sel+'__'+i.id];
   let act='';
   if(!mine){
-    if(!r)act=`<button class="btn sm gold" data-res="${esc(i.id)}">Lo regalo yo</button>`;
+    if(!r)act=`<button class="btn sm gold" data-res="${esc(i.id)}">🎁 Lo regalo yo</button>`;
     else if(r.por===yo)act=`<span class="resd">Lo regalas tú</span><button class="btn sm" data-unres="${esc(i.id)}">Deshacer</button>`;
     else act=`<span class="resd">Ya lo regala ${esc(perfiles[r.por]?.nombre||r.nombre||'alguien')}</span>`;
-  }
+  }else act=`<button class="btn sm" data-delidea="${esc(i.id)}">Quitar</button>`;
   return `<li class="idea${!mine&&r&&r.por!==yo?' res':''}"><h3>${esc(i.t)}</h3><div class="price">${esc(eur(i.p))}</div>
   ${i.n?`<div class="n">${esc(i.n)}</div>`:''}
-  <div class="acts">${okUrl(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener">Ver dónde comprarlo ↗</a>`:''}${act}</div></li>`;
+  <div class="acts">${enlaces(i)}${act}</div></li>`;
 }
 
 /* ---------- formulario ---------- */
@@ -189,7 +239,7 @@ function startEdit(id,nombre){
 function formHtml(){
   const extra=(draft.gustos||[]).filter(g=>!GUSTOS.includes(g));
   return `<form class="card" id="f" novalidate>
-  <h2>${perfiles[editId]?'Editar perfil':'Tu perfil'}</h2>
+  <h2>Más sobre ti <small style="font:400 15px Inter;color:var(--mut)">(todo opcional)</small></h2>
   <label for="nombre">¿Cómo te llamas?</label><input type="text" id="nombre" value="${esc(draft.nombre)}" placeholder="Por ejemplo, Lucía" autocomplete="given-name">
   <label for="relacion">¿Quién eres en la familia? <small>(opcional)</small></label><input type="text" id="relacion" value="${esc(draft.relacion)}" placeholder="Hermano, novia, padre…">
   <label for="sobre">Cuéntanos un poco de ti</label><textarea id="sobre" placeholder="Qué haces en tu tiempo libre, qué te ilusiona, qué estilo te gusta…">${esc(draft.sobre)}</textarea>
@@ -198,11 +248,6 @@ function formHtml(){
   <div class="row2" style="margin-top:10px"><input type="text" id="otro" placeholder="Añade otro gusto…"><button type="button" class="btn" id="addg">Añadir</button></div>
   <label for="tallas">Tallas <small>(ropa, calzado, anillo…)</small></label><input type="text" id="tallas" value="${esc(draft.tallas)}" placeholder="Camiseta M, pantalón 42, zapatillas 43">
   <label for="evitar">Mejor que no me regaléis… <small>(opcional)</small></label><input type="text" id="evitar" value="${esc(draft.evitar)}" placeholder="Colonias, ropa sin probar…">
-  <label>Ideas de regalo</label>
-  <div class="seg"><button type="button" data-etab="25" class="${tab==='25'?'on':''}">Hasta 25 €</button><button type="button" data-etab="sin" class="${tab==='sin'?'on':''}">Sin límite</button></div>
-  <div class="edlist" id="edlist">${edRows()}</div>
-  <button type="button" class="btn" id="addi" style="margin-top:12px">＋ Añadir otra idea</button>
-  <p class="hint">Si pones un enlace, que empiece por https://</p>
   </form>`;
 }
 function edRows(){
@@ -222,11 +267,11 @@ function bindForm(){
   const addG=()=>{const v=$('#otro').value.trim();if(!v)return;if(!draft.gustos.includes(v))draft.gustos.push(v);const fy=scrollY;$('#main').innerHTML=formHtml();bindForm();scrollTo(0,fy);$('#otro').focus()};
   $('#addg').addEventListener('click',addG);
   $('#otro').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addG()}});
-  const el=$('#edlist');
+  const el=$('#edlist');if(el){
   el.addEventListener('input',e=>{const r=e.target.closest('[data-i]');const k=e.target.dataset.k;if(!r||!k)return;const it=draft.ideas.find(x=>x.id===r.dataset.i);if(it)it[k]=e.target.value});
   el.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;draft.ideas=draft.ideas.filter(x=>x.id!==d.dataset.del);el.innerHTML=edRows()});
   $('#addi').addEventListener('click',()=>{const it={id:uid(),t:'',p:'',url:'',n:'',cat:tab};draft.ideas.push(it);el.innerHTML=edRows();el.querySelector(`[data-i="${it.id}"] input`)?.focus()});
-  f.querySelectorAll('[data-etab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.etab;f.querySelectorAll('[data-etab]').forEach(x=>x.classList.toggle('on',x===b));el.innerHTML=edRows()}));
+  f.querySelectorAll('[data-etab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.etab;f.querySelectorAll('[data-etab]').forEach(x=>x.classList.toggle('on',x===b));el.innerHTML=edRows()}));}
   f.addEventListener('submit',e=>{e.preventDefault();save()});
 }
 function renderBar(){
@@ -234,7 +279,7 @@ function renderBar(){
   if(!b){b=document.createElement('div');b.className='bar';b.innerHTML='<div class="wrap"><span class="msg" id="bmsg"></span><button class="btn" id="cancel">Cancelar</button><button class="btn pri" id="send">Enviar</button></div>';document.body.append(b);
     $('#cancel').addEventListener('click',()=>{mode='view';draft=null;if(!perfiles[editId]&&!yo)welcome=true;render()});
     $('#send').addEventListener('click',save)}
-  $('#send').textContent=saving?'Enviando…':'Enviar';$('#send').disabled=saving;
+  $('#send').textContent=saving?'Guardando…':'Guardar';$('#send').disabled=saving;
 }
 async function save(){
   if(saving)return;
@@ -246,7 +291,7 @@ async function save(){
     ideas:draft.ideas.filter(i=>String(i.t).trim()).map(i=>({id:i.id,t:String(i.t).trim(),p:i.p===''||i.p==null?'':+i.p,url:String(i.url||'').trim(),n:String(i.n||'').trim(),cat:i.cat})),actualizado:Date.now()};
   saving=true;renderBar();msg.textContent='';
   const existed=!!perfiles[editId];
-  try{const rr=await api({op:'set',key:'perfil:'+editId,value:JSON.stringify(data)});if(!rr.ok)throw new Error(rr.error||'no');perfiles[editId]=data;if(!existed)setYo(editId);sel=editId;mode='view';draft=null;saving=false;render();scrollTo(0,0);toast(existed?'¡Perfil guardado!':'¡Enviado! Tu familia ya puede verlo')}
+  try{const rr=await api({op:'set',key:'perfil:'+editId,value:JSON.stringify(data)});if(!rr.ok)throw new Error(rr.error||'no');perfiles[editId]=data;if(!existed)setYo(editId);sel=editId;mode='view';draft=null;saving=false;render();scrollTo(0,0);toast('¡Guardado!')}
   catch(err){saving=false;renderBar();msg.textContent='No se ha podido guardar. Prueba otra vez.'}
 }
 
@@ -267,8 +312,11 @@ async function reserve(itemId,on){
 
 function render(){renderPeople();renderMain()}
 
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qa'){e.preventDefault();addIdea(tab)}});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-p],[data-who],[data-soy],[data-mirar],[data-edit],[data-tab],[data-res],[data-unres]');if(!t)return;
+  const t=e.target.closest('[data-p],[data-who],[data-soy],[data-mirar],[data-edit],[data-tab],[data-res],[data-unres],[data-add],[data-delidea]');if(!t)return;
+  if(t.dataset.add){addIdea(t.dataset.add);return}
+  if(t.dataset.delidea){delIdea(t.dataset.delidea);return}
   if(t.dataset.p!==undefined){if(mode==='edit')return;welcome=false;sel=t.dataset.p;tab='25';render()}
   else if(t.dataset.who!==undefined){if(mode==='edit')return;welcome=true;render();scrollTo(0,0)}
   else if(t.dataset.soy){setYo(t.dataset.soy);welcome=false;sel=yo;tab='25';render();toast('¡Hola, '+(perfiles[yo]?.nombre||'')+'!')}
@@ -296,7 +344,7 @@ async function load(){
   clearTimeout(timer);loaded=true;
   if(yo&&!perfiles[yo])yo=null;
   sel=yo||null;render();
-  setInterval(async()=>{if(mode!=='view'||welcome||document.hidden)return;try{await load();ok=true;if(sel&&!perfiles[sel])sel=null;render()}catch(e){}},30000);
+  setInterval(async()=>{if(mode!=='view'||welcome||document.hidden||anadiendo||$('#qa')?.value||document.activeElement?.tagName==='INPUT')return;try{await load();ok=true;if(sel&&!perfiles[sel])sel=null;render()}catch(e){}},30000);
 })();
 }
 </script>
