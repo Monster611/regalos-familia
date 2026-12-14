@@ -88,6 +88,13 @@ textarea{min-height:96px;resize:vertical}
 .pick.big button{min-height:56px;padding:10px 22px;font-size:18px;font-weight:600}
 .linkbtn{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:15px;padding:8px 0;min-height:40px}
 .lista-hint{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin:0 0 12px}
+.extra{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.extra summary{cursor:pointer;color:var(--mut);font-weight:600;min-height:44px;display:flex;align-items:center;list-style:none}
+.extra summary::before{content:'＋';margin-right:8px;color:var(--wine2)}
+.extra[open] summary::before{content:'－'}
+.extra .pick{margin:6px 0 14px}
+.extra input{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);margin:6px 0 12px}
+.extra b{display:block;font-size:15px}
 .note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
 @media(max-width:560px){.idea{grid-template-columns:1fr}.price{text-align:left}.ed{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.idea,.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
@@ -161,7 +168,7 @@ function renderMain(){
   const invite=!yo?`<div class="card hero" style="margin-bottom:16px;background:var(--soft)"><h3 style="font-size:22px">¿Y tú qué quieres?</h3><p style="margin:0">Pon tu nombre y apunta lo que te gusta. Es un momento.</p><button class="btn gold" data-who>Apuntar lo mío</button></div>`:'';
   m.innerHTML=invite+`<div class="card">
    <div class="phead"><span class="av big" style="background:${colorOf(sel)}">${esc(ini(p.nombre))}</span>
-   <div class="grow"><h2>${mine?'Tu lista, '+esc(p.nombre):esc(p.nombre)}</h2>${p.relacion?`<p class="rel">${esc(p.relacion)}</p>`:''}</div>
+   <div class="grow"><h2>${mine?'Tu lista, '+esc(p.nombre):esc(p.nombre)}</h2></div>
    </div>
    ${p.sobre?`<p class="sobre">${esc(p.sobre)}</p>`:''}
    ${(p.gustos||[]).length?`<div class="tags">${p.gustos.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>`:''}
@@ -170,7 +177,12 @@ function renderMain(){
      <input type="text" id="qa" placeholder="Escribe cualquier cosa o pega un enlace" enterkeyhint="done">
      <div class="addbtns"><button class="btn gold" data-add="25">＋ Hasta 25 €</button><button class="btn pri" data-add="sin">＋ Más de 25 €</button></div>
      <p class="hint" style="margin:0">Se guarda solo. Los demás verán enlaces para comprarlo y lo que marquen para regalarte no lo verás tú 🤫</p></div>
-     <button class="linkbtn" data-edit="${esc(sel)}">Añadir gustos, tallas o cosas que no quieres (opcional)</button>`:''}
+     <details class="extra" id="extra"${extraOpen?' open':''}><summary>Ayuda a acertar: tus gustos y tallas (opcional)</summary>
+       <b>Me gusta…</b><div class="pick">${[...GUSTOS,...(p.gustos||[]).filter(g=>!GUSTOS.includes(g))].map(g=>`<button type="button" data-gusto="${esc(g)}" class="${(p.gustos||[]).includes(g)?'on':''}" aria-pressed="${(p.gustos||[]).includes(g)}">${esc(g)}</button>`).join('')}</div>
+       <b>Tallas</b><input type="text" data-campo="tallas" value="${esc(p.tallas)}" placeholder="Camiseta M, pantalón 42, zapatillas 43">
+       <b>Mejor que no me regaléis…</b><input type="text" data-campo="evitar" value="${esc(p.evitar)}" placeholder="Colonias, ropa sin probar…">
+       <p class="hint" style="margin:0">Se guarda solo.</p>
+     </details>`:''}
   </div>
   <div class="seg" role="tablist"><button role="tab" data-tab="25" class="${tab==='25'?'on':''}">Hasta 25 €<span>${n25}</span></button><button role="tab" data-tab="sin" class="${tab==='sin'?'on':''}">Sin límite<span>${nS}</span></button></div>
   ${!mine&&list.length?'<p class="lista-hint">¿Vas a regalarle algo? Toca <b>🎁 Lo regalo yo</b> y nadie más lo comprará. '+esc(p.nombre)+' no lo verá.</p>':''}
@@ -198,7 +210,8 @@ function tituloDeUrl(url){
     .sort((a,b)=>b.length-a.length)[0]||'';const t=seg.replace(/\.html?$/,'').replace(/[-_+]+/g,' ').split(' ').filter(w=>!/^[a-z]{0,2}\d{4,}$/i.test(w)).join(' ').replace(/\s+/g,' ').trim();
     return t?(t.charAt(0).toUpperCase()+t.slice(1)).slice(0,80):'Algo de '+u.hostname.replace(/^www\./,'')}catch(e){return 'Enlace'}
 }
-let anadiendo=false;
+let anadiendo=false,extraOpen=false;
+async function setCampo(k,v){const p=JSON.parse(JSON.stringify(perfiles[yo]));p[k]=v;p.actualizado=Date.now();try{await guardarPerfil(yo,p);toast('Guardado')}catch(e){toast('No se ha podido guardar')}}
 async function addIdea(cat){
   const inp=$('#qa');if(!inp||anadiendo)return;const v=inp.value.trim();if(!v){inp.focus();toast('Escribe primero qué te gustaría');return}
   const m=v.match(/https?:\/\/\S+/);const url=m&&okUrl(m[0])?m[0]:'';
@@ -241,7 +254,6 @@ function formHtml(){
   return `<form class="card" id="f" novalidate>
   <h2>Más sobre ti <small style="font:400 15px Inter;color:var(--mut)">(todo opcional)</small></h2>
   <label for="nombre">¿Cómo te llamas?</label><input type="text" id="nombre" value="${esc(draft.nombre)}" placeholder="Por ejemplo, Lucía" autocomplete="given-name">
-  <label for="relacion">¿Quién eres en la familia? <small>(opcional)</small></label><input type="text" id="relacion" value="${esc(draft.relacion)}" placeholder="Hermano, novia, padre…">
   <label for="sobre">Cuéntanos un poco de ti</label><textarea id="sobre" placeholder="Qué haces en tu tiempo libre, qué te ilusiona, qué estilo te gusta…">${esc(draft.sobre)}</textarea>
   <label>¿Qué tipo de cosas te gustan? <small>Toca todas las que quieras</small></label>
   <div class="pick" id="pick">${[...GUSTOS,...extra].map(g=>`<button type="button" data-g="${esc(g)}" class="${draft.gustos.includes(g)?'on':''}" aria-pressed="${draft.gustos.includes(g)}">${esc(g)}</button>`).join('')}</div>
@@ -262,7 +274,7 @@ function edRows(){
 }
 function bindForm(){
   const f=$('#f');
-  ['nombre','relacion','sobre','tallas','evitar'].forEach(k=>$('#'+k).addEventListener('input',e=>{draft[k]=e.target.value;if(k==='nombre')renderBar()}));
+  ['nombre','sobre','tallas','evitar'].forEach(k=>$('#'+k).addEventListener('input',e=>{draft[k]=e.target.value;if(k==='nombre')renderBar()}));
   $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;const on=!draft.gustos.includes(g);draft.gustos=on?[...draft.gustos,g]:draft.gustos.filter(x=>x!==g);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   const addG=()=>{const v=$('#otro').value.trim();if(!v)return;if(!draft.gustos.includes(v))draft.gustos.push(v);const fy=scrollY;$('#main').innerHTML=formHtml();bindForm();scrollTo(0,fy);$('#otro').focus()};
   $('#addg').addEventListener('click',addG);
@@ -312,10 +324,13 @@ async function reserve(itemId,on){
 
 function render(){renderPeople();renderMain()}
 
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qa'){e.preventDefault();addIdea(tab)}});
+document.addEventListener('toggle',e=>{if(e.target.id==='extra')extraOpen=e.target.open},true);
+document.addEventListener('change',e=>{const k=e.target.dataset?.campo;if(k&&yo&&perfiles[yo])setCampo(k,e.target.value.trim())});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.campo){e.preventDefault();e.target.blur();return}if(e.key==='Enter'&&e.target.id==='qa'){e.preventDefault();addIdea(tab)}});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-p],[data-who],[data-soy],[data-mirar],[data-edit],[data-tab],[data-res],[data-unres],[data-add],[data-delidea]');if(!t)return;
+  const t=e.target.closest('[data-p],[data-who],[data-soy],[data-mirar],[data-edit],[data-tab],[data-res],[data-unres],[data-add],[data-delidea],[data-gusto]');if(!t)return;
   if(t.dataset.add){addIdea(t.dataset.add);return}
+  if(t.dataset.gusto){const g=t.dataset.gusto,cur=perfiles[yo]?.gustos||[],on=!cur.includes(g);t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);setCampo('gustos',on?[...cur,g]:cur.filter(x=>x!==g));return}
   if(t.dataset.delidea){delIdea(t.dataset.delidea);return}
   if(t.dataset.p!==undefined){if(mode==='edit')return;welcome=false;sel=t.dataset.p;tab='25';render()}
   else if(t.dataset.who!==undefined){if(mode==='edit')return;welcome=true;render();scrollTo(0,0)}
@@ -344,7 +359,7 @@ async function load(){
   clearTimeout(timer);loaded=true;
   if(yo&&!perfiles[yo])yo=null;
   sel=yo||null;render();
-  setInterval(async()=>{if(mode!=='view'||welcome||document.hidden||anadiendo||$('#qa')?.value||document.activeElement?.tagName==='INPUT')return;try{await load();ok=true;if(sel&&!perfiles[sel])sel=null;render()}catch(e){}},30000);
+  setInterval(async()=>{if(mode!=='view'||welcome||document.hidden||anadiendo||$('#qa')?.value||document.activeElement?.tagName==='INPUT'||extraOpen)return;try{await load();ok=true;if(sel&&!perfiles[sel])sel=null;render()}catch(e){}},30000);
 })();
 }
 </script>
