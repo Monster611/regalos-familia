@@ -95,6 +95,11 @@ textarea{min-height:96px;resize:vertical}
 .extra .pick{margin:6px 0 14px}
 .extra input{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);margin:6px 0 12px}
 .extra b{display:block;font-size:15px}
+.paso{font:700 20px/1.25 Sora,Inter,sans-serif;margin:18px 0 4px}
+.paso small{font:400 15px Inter,sans-serif;color:var(--mut)}
+.lbl{display:block;font-weight:600;margin:14px 0 6px}
+.campo{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+#enviar{min-height:56px;padding:12px 36px;font-size:18px}
 .note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
 @media(max-width:560px){.idea{grid-template-columns:1fr}.price{text-align:left}.ed{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.idea,.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
@@ -162,6 +167,7 @@ function renderMain(){
     <p>${!yo?'Cuenta un poco de ti, marca lo que te gusta y apunta ideas de regalo: hasta 25 € y sin límite. Al darle a Enviar, tu familia ya podrá verlo.':'Toca un nombre arriba para ver sus gustos y sus ideas de regalo.'}</p>
     ${!yo?'<button class="btn gold" data-who>Crear mi perfil</button>':''}</div>`;return}
   const mine=isMine(sel);
+  if(mine){ensureDraft();m.innerHTML=mineHtml();renderSend(true);return}
   const list=(p.ideas||[]).filter(i=>(i.cat||'25')===tab);
   const n25=(p.ideas||[]).filter(i=>(i.cat||'25')==='25').length,nS=(p.ideas||[]).length-n25;
   const facts=[['Tallas',p.tallas],['Mejor que no',p.evitar]].filter(f=>f[1]);
@@ -173,16 +179,7 @@ function renderMain(){
    ${p.sobre?`<p class="sobre">${esc(p.sobre)}</p>`:''}
    ${(p.gustos||[]).length?`<div class="tags">${p.gustos.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>`:''}
    ${facts.length?`<div class="facts">${facts.map(f=>`<div class="fact"><b>${f[0]}</b>${esc(f[1])}</div>`).join('')}</div>`:''}
-   ${mine?`<div class="qa"><label for="qa">¿Qué te gustaría que te regalaran?</label>
-     <input type="text" id="qa" placeholder="Escribe cualquier cosa o pega un enlace" enterkeyhint="done">
-     <div class="addbtns"><button class="btn gold" data-add="25">＋ Hasta 25 €</button><button class="btn pri" data-add="sin">＋ Más de 25 €</button></div>
-     <p class="hint" style="margin:0">Se guarda solo. Los demás verán enlaces para comprarlo y lo que marquen para regalarte no lo verás tú 🤫</p></div>
-     <details class="extra" id="extra"${extraOpen?' open':''}><summary>Ayuda a acertar: tus gustos y tallas (opcional)</summary>
-       <b>Me gusta…</b><div class="pick">${[...GUSTOS,...(p.gustos||[]).filter(g=>!GUSTOS.includes(g))].map(g=>`<button type="button" data-gusto="${esc(g)}" class="${(p.gustos||[]).includes(g)?'on':''}" aria-pressed="${(p.gustos||[]).includes(g)}">${esc(g)}</button>`).join('')}</div>
-       <b>Tallas</b><input type="text" data-campo="tallas" value="${esc(p.tallas)}" placeholder="Camiseta M, pantalón 42, zapatillas 43">
-       <b>Mejor que no me regaléis…</b><input type="text" data-campo="evitar" value="${esc(p.evitar)}" placeholder="Colonias, ropa sin probar…">
-       <p class="hint" style="margin:0">Se guarda solo.</p>
-     </details>`:''}
+
   </div>
   <div class="seg" role="tablist"><button role="tab" data-tab="25" class="${tab==='25'?'on':''}">Hasta 25 €<span>${n25}</span></button><button role="tab" data-tab="sin" class="${tab==='sin'?'on':''}">Sin límite<span>${nS}</span></button></div>
   ${!mine&&list.length?'<p class="lista-hint">¿Vas a regalarle algo? Toca <b>🎁 Lo regalo yo</b> y nadie más lo comprará. '+esc(p.nombre)+' no lo verá.</p>':''}
@@ -202,7 +199,7 @@ async function guardarPerfil(id,p){const rr=await api({op:'set',key:'perfil:'+id
 async function crear(n){
   const b=$('#nnb');if(b){b.disabled=true;b.textContent='Entrando…'}
   const id=uid();
-  try{await guardarPerfil(id,vacio(n.charAt(0).toUpperCase()+n.slice(1)));setYo(id);welcome=false;sel=id;tab='25';render();scrollTo(0,0);setTimeout(()=>$('#qa')?.focus(),50);toast('¡Hola, '+perfiles[id].nombre+'! Apunta lo que te gusta')}
+  try{await guardarPerfil(id,vacio(n.charAt(0).toUpperCase()+n.slice(1)));setYo(id);welcome=false;sel=id;tab='25';render();scrollTo(0,0);toast('¡Hola, '+perfiles[id].nombre+'! Elige lo que te gusta y dale a Enviar')}
   catch(e){if(b){b.disabled=false;b.textContent='Entrar'}toast('No se ha podido guardar. Prueba otra vez')}
 }
 function tituloDeUrl(url){
@@ -210,22 +207,53 @@ function tituloDeUrl(url){
     .sort((a,b)=>b.length-a.length)[0]||'';const t=seg.replace(/\.html?$/,'').replace(/[-_+]+/g,' ').split(' ').filter(w=>!/^[a-z]{0,2}\d{4,}$/i.test(w)).join(' ').replace(/\s+/g,' ').trim();
     return t?(t.charAt(0).toUpperCase()+t.slice(1)).slice(0,80):'Algo de '+u.hostname.replace(/^www\./,'')}catch(e){return 'Enlace'}
 }
-let anadiendo=false,extraOpen=false;
-async function setCampo(k,v){const p=JSON.parse(JSON.stringify(perfiles[yo]));p[k]=v;p.actualizado=Date.now();try{await guardarPerfil(yo,p);toast('Guardado')}catch(e){toast('No se ha podido guardar')}}
-async function addIdea(cat){
-  const inp=$('#qa');if(!inp||anadiendo)return;const v=inp.value.trim();if(!v){inp.focus();toast('Escribe primero qué te gustaría');return}
+let anadiendo=false,mDraft=null,mDraftId=null,mDirty=false,enviando=false;
+function ensureDraft(){
+  if(!mDraft||mDraftId!==yo||!mDirty){const c=JSON.parse(JSON.stringify(perfiles[yo]||vacio('')));c.ideas=c.ideas||[];c.gustos=c.gustos||[];mDraft=c;mDraftId=yo;mDirty=false}
+}
+function mineHtml(){
+  const d=mDraft;const list=d.ideas.filter(i=>(i.cat||'25')===tab);
+  const n25=d.ideas.filter(i=>(i.cat||'25')==='25').length,nS=d.ideas.length-n25;
+  return `<div class="card">
+   <div class="phead"><span class="av big" style="background:${colorOf(yo)}">${esc(ini(d.nombre))}</span><div class="grow"><h2>Tu lista, ${esc(d.nombre)}</h2></div></div>
+   <p class="paso">1 · Cuéntanos un poco de ti</p>
+   <span class="lbl">Me gusta… <small style="font-weight:400;color:var(--mut)">(toca todas las que quieras)</small></span>
+   <div class="pick">${[...GUSTOS,...d.gustos.filter(g=>!GUSTOS.includes(g))].map(g=>`<button type="button" data-gusto="${esc(g)}" class="${d.gustos.includes(g)?'on':''}" aria-pressed="${d.gustos.includes(g)}">${esc(g)}</button>`).join('')}</div>
+   <label class="lbl" for="c-tallas">Tallas</label><input class="campo" type="text" id="c-tallas" data-campo="tallas" value="${esc(d.tallas)}" placeholder="Camiseta M, pantalón 42, zapatillas 43">
+   <label class="lbl" for="c-evitar">Mejor que no me regaléis…</label><input class="campo" type="text" id="c-evitar" data-campo="evitar" value="${esc(d.evitar)}" placeholder="Colonias, ropa sin probar…">
+  </div>
+  <div class="card" style="margin-top:16px">
+   <p class="paso" style="margin-top:0">2 · ¿Qué te gustaría que te regalaran?</p>
+   <div class="qa" style="margin-top:8px"><input type="text" id="qa" placeholder="Escribe cualquier cosa o pega un enlace" enterkeyhint="done">
+     <div class="addbtns"><button class="btn gold" data-add="25">＋ Hasta 25 €</button><button class="btn pri" data-add="sin">＋ Más de 25 €</button></div></div>
+   <div class="seg" role="tablist"><button role="tab" data-tab="25" class="${tab==='25'?'on':''}">Hasta 25 €<span>${n25}</span></button><button role="tab" data-tab="sin" class="${tab==='sin'?'on':''}">Sin límite<span>${nS}</span></button></div>
+   ${list.length?`<ul class="ideas">${list.map(i=>ideaHtml(i,true)).join('')}</ul>`:'<div class="empty" style="padding:14px">Aún no has apuntado nada aquí. Escribe arriba y dale a ＋ 👆</div>'}
+  </div>
+  <p class="hint" style="text-align:center;margin-top:18px">Cuando acabes, dale a <b>Enviar</b> 👇 Lo que te vayan a regalar no lo verás tú 🤫</p>`;
+}
+function renderSend(show){
+  let b=$('#sendbar');if(!show){b?.remove();return}
+  if(!b){b=document.createElement('div');b.id='sendbar';b.className='bar';b.innerHTML='<div class="wrap"><span class="msg" id="smsg"></span><button class="btn gold" id="enviar">Enviar</button></div>';document.body.append(b);$('#enviar').addEventListener('click',enviar)}
+  const msg=$('#smsg');msg.textContent=mDirty?'Tienes cambios sin enviar':(mDraft?.ideas?.length?'Todo enviado ✓':'Elige y apunta, y luego dale a Enviar');msg.style.color=mDirty?'var(--wine2)':'var(--ok)';
+  $('#enviar').textContent=enviando?'Enviando…':'Enviar';$('#enviar').disabled=enviando;
+}
+function markDirty(){mDirty=true;renderSend(true)}
+function addIdea(cat){
+  const inp=$('#qa');if(!inp)return;const v=inp.value.trim();if(!v){inp.focus();toast('Escribe primero qué te gustaría');return}
   const m=v.match(/https?:\/\/\S+/);const url=m&&okUrl(m[0])?m[0]:'';
   let t=(url?v.replace(m[0],''):v).replace(/\s+/g,' ').trim();if(!t&&url)t=tituloDeUrl(url);
   t=t.charAt(0).toUpperCase()+t.slice(1);
-  const p=JSON.parse(JSON.stringify(perfiles[yo]));p.ideas=[...(p.ideas||[]),{id:uid(),t:t.slice(0,200),p:'',url,n:'',cat}];p.actualizado=Date.now();
-  anadiendo=true;inp.value='';
-  try{await guardarPerfil(yo,p);tab=cat;renderMain();$('#qa')?.focus();toast('¡Apuntado!')}
-  catch(e){const i2=$('#qa');if(i2)i2.value=v;toast('No se ha podido guardar. Prueba otra vez')}
-  anadiendo=false;
+  mDraft.ideas.push({id:uid(),t:t.slice(0,200),p:'',url,n:'',cat});tab=cat;mDirty=true;
+  const y=scrollY;renderMain();scrollTo(0,y);$('#qa')?.focus();toast('Añadido. No olvides darle a Enviar');
 }
-async function delIdea(id){
-  const p=JSON.parse(JSON.stringify(perfiles[yo]));p.ideas=(p.ideas||[]).filter(x=>x.id!==id);p.actualizado=Date.now();
-  try{await guardarPerfil(yo,p);renderMain()}catch(e){toast('No se ha podido quitar')}
+function delIdea(id){mDraft.ideas=mDraft.ideas.filter(x=>x.id!==id);mDirty=true;const y=scrollY;renderMain();scrollTo(0,y)}
+async function enviar(){
+  if(enviando)return;
+  if($('#qa')?.value.trim()){toast('Tienes algo escrito: dale a ＋ Hasta 25 € o ＋ Más de 25 €');$('#qa').focus();return}
+  enviando=true;renderSend(true);
+  const d=JSON.parse(JSON.stringify(mDraft));d.tallas=String(d.tallas||'').trim();d.evitar=String(d.evitar||'').trim();d.actualizado=Date.now();
+  try{await guardarPerfil(yo,d);mDirty=false;enviando=false;renderSend(true);toast('¡Enviado! Tu familia ya puede verlo 🎉')}
+  catch(e){enviando=false;renderSend(true);toast('No se ha podido enviar. Prueba otra vez')}
 }
 function ideaHtml(i,mine){
   const r=reservas[sel+'__'+i.id];
@@ -324,15 +352,15 @@ async function reserve(itemId,on){
 
 function render(){renderPeople();renderMain()}
 
-document.addEventListener('toggle',e=>{if(e.target.id==='extra')extraOpen=e.target.open},true);
-document.addEventListener('change',e=>{const k=e.target.dataset?.campo;if(k&&yo&&perfiles[yo])setCampo(k,e.target.value.trim())});
+document.addEventListener('input',e=>{const k=e.target.dataset?.campo;if(k&&mDraft){mDraft[k]=e.target.value;markDirty()}});
+window.addEventListener('beforeunload',e=>{if(mDirty){e.preventDefault();e.returnValue=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.campo){e.preventDefault();e.target.blur();return}if(e.key==='Enter'&&e.target.id==='qa'){e.preventDefault();addIdea(tab)}});
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-p],[data-who],[data-soy],[data-mirar],[data-edit],[data-tab],[data-res],[data-unres],[data-add],[data-delidea],[data-gusto]');if(!t)return;
   if(t.dataset.add){addIdea(t.dataset.add);return}
-  if(t.dataset.gusto){const g=t.dataset.gusto,cur=perfiles[yo]?.gustos||[],on=!cur.includes(g);t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);setCampo('gustos',on?[...cur,g]:cur.filter(x=>x!==g));return}
+  if(t.dataset.gusto){const g=t.dataset.gusto,on=!mDraft.gustos.includes(g);mDraft.gustos=on?[...mDraft.gustos,g]:mDraft.gustos.filter(x=>x!==g);t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);markDirty();return}
   if(t.dataset.delidea){delIdea(t.dataset.delidea);return}
-  if(t.dataset.p!==undefined){if(mode==='edit')return;welcome=false;sel=t.dataset.p;tab='25';render()}
+  if(t.dataset.p!==undefined){if(mode==='edit')return;if(mDirty&&t.dataset.p!==yo)toast('Ojo: aún no has enviado tus cambios');welcome=false;sel=t.dataset.p;tab='25';render()}
   else if(t.dataset.who!==undefined){if(mode==='edit')return;welcome=true;render();scrollTo(0,0)}
   else if(t.dataset.soy){setYo(t.dataset.soy);welcome=false;sel=yo;tab='25';render();toast('¡Hola, '+(perfiles[yo]?.nombre||'')+'!')}
   else if(t.dataset.mirar!==undefined){welcome=false;sel=sel||order()[0]||null;render()}
@@ -359,7 +387,7 @@ async function load(){
   clearTimeout(timer);loaded=true;
   if(yo&&!perfiles[yo])yo=null;
   sel=yo||null;render();
-  setInterval(async()=>{if(mode!=='view'||welcome||document.hidden||anadiendo||$('#qa')?.value||document.activeElement?.tagName==='INPUT'||extraOpen)return;try{await load();ok=true;if(sel&&!perfiles[sel])sel=null;render()}catch(e){}},30000);
+  setInterval(async()=>{if(mode!=='view'||welcome||document.hidden||mDirty||$('#qa')?.value||document.activeElement?.tagName==='INPUT')return;try{await load();ok=true;if(sel&&!perfiles[sel])sel=null;render()}catch(e){}},30000);
 })();
 }
 </script>
