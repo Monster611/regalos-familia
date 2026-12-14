@@ -371,7 +371,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.add){addIdea(t.dataset.add);return}
   if(t.dataset.gusto){const g=t.dataset.gusto,on=!mDraft.gustos.includes(g);mDraft.gustos=on?[...mDraft.gustos,g]:mDraft.gustos.filter(x=>x!==g);t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);markDirty();return}
   if(t.dataset.delidea){delIdea(t.dataset.delidea);return}
-  if(t.dataset.p!==undefined){if(mode==='edit')return;if(mDirty&&t.dataset.p!==yo)toast('Ojo: aún no has enviado tus cambios');hecho=false;welcome=false;scrollTo(0,0);sel=t.dataset.p;tab='25';render()}
+  if(t.dataset.p!==undefined){if(mode==='edit')return;if(mDirty&&t.dataset.p!==yo)toast('Ojo: aún no has enviado tus cambios');hecho=false;welcome=false;scrollTo(0,0);sel=t.dataset.p;const ii=perfiles[sel]?.ideas||[];tab=ii.some(i=>(i.cat||'25')==='25')||!ii.length?'25':'sin';render()}
   else if(t.dataset.who!==undefined){if(mode==='edit')return;welcome=true;render();scrollTo(0,0)}
   else if(t.dataset.soy){setYo(t.dataset.soy);welcome=false;sel=yo;tab='25';render();toast('¡Hola, '+(perfiles[yo]?.nombre||'')+'!')}
   else if(t.dataset.mirar!==undefined){welcome=false;sel=sel||order()[0]||null;render()}
