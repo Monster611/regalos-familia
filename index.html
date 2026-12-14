@@ -167,6 +167,16 @@ function renderMain(){
     <p>${!yo?'Cuenta un poco de ti, marca lo que te gusta y apunta ideas de regalo: hasta 25 € y sin límite. Al darle a Enviar, tu familia ya podrá verlo.':'Toca un nombre arriba para ver sus gustos y sus ideas de regalo.'}</p>
     ${!yo?'<button class="btn gold" data-who>Crear mi perfil</button>':''}</div>`;return}
   const mine=isMine(sel);
+  if(mine&&hecho){
+    const otros=order().filter(id=>id!==yo);
+    m.innerHTML=`<div class="card hero" style="text-align:center;justify-items:center;padding:34px 22px">
+      <div style="font-size:64px;line-height:1">🎉</div><h2>¡Enviado!</h2>
+      <p style="margin:0;font-size:17px">Tu familia ya puede ver tu lista.</p></div>
+      <div class="card" style="margin-top:16px"><p class="paso" style="margin-top:0">¿Miramos qué regalar a los demás?</p>
+      ${otros.length?`<div class="pick big" style="margin-top:10px">${otros.map(id=>`<button type="button" data-p="${esc(id)}">🎁 ${esc(perfiles[id].nombre||'Sin nombre')}</button>`).join('')}</div>`:'<p class="hint">Todavía no hay nadie más. Cuando entren, aparecerán aquí.</p>'}
+      </div>
+      <p style="text-align:center;margin-top:18px"><button class="linkbtn" data-seguir>Seguir editando mi lista</button></p>`;
+    return}
   if(mine){ensureDraft();m.innerHTML=mineHtml();renderSend(true);return}
   const list=(p.ideas||[]).filter(i=>(i.cat||'25')===tab);
   const n25=(p.ideas||[]).filter(i=>(i.cat||'25')==='25').length,nS=(p.ideas||[]).length-n25;
@@ -207,7 +217,7 @@ function tituloDeUrl(url){
     .sort((a,b)=>b.length-a.length)[0]||'';const t=seg.replace(/\.html?$/,'').replace(/[-_+]+/g,' ').split(' ').filter(w=>!/^[a-z]{0,2}\d{4,}$/i.test(w)).join(' ').replace(/\s+/g,' ').trim();
     return t?(t.charAt(0).toUpperCase()+t.slice(1)).slice(0,80):'Algo de '+u.hostname.replace(/^www\./,'')}catch(e){return 'Enlace'}
 }
-let anadiendo=false,mDraft=null,mDraftId=null,mDirty=false,enviando=false;
+let hecho=false,anadiendo=false,mDraft=null,mDraftId=null,mDirty=false,enviando=false;
 function ensureDraft(){
   if(!mDraft||mDraftId!==yo||!mDirty){const c=JSON.parse(JSON.stringify(perfiles[yo]||vacio('')));c.ideas=c.ideas||[];c.gustos=c.gustos||[];mDraft=c;mDraftId=yo;mDirty=false}
 }
@@ -252,7 +262,7 @@ async function enviar(){
   if($('#qa')?.value.trim()){toast('Tienes algo escrito: dale a ＋ Hasta 25 € o ＋ Más de 25 €');$('#qa').focus();return}
   enviando=true;renderSend(true);
   const d=JSON.parse(JSON.stringify(mDraft));d.tallas=String(d.tallas||'').trim();d.evitar=String(d.evitar||'').trim();d.actualizado=Date.now();
-  try{await guardarPerfil(yo,d);mDirty=false;enviando=false;renderSend(true);toast('¡Enviado! Tu familia ya puede verlo 🎉')}
+  try{await guardarPerfil(yo,d);mDirty=false;enviando=false;hecho=true;renderMain();scrollTo(0,0)}
   catch(e){enviando=false;renderSend(true);toast('No se ha podido enviar. Prueba otra vez')}
 }
 function ideaHtml(i,mine){
@@ -356,11 +366,12 @@ document.addEventListener('input',e=>{const k=e.target.dataset?.campo;if(k&&mDra
 window.addEventListener('beforeunload',e=>{if(mDirty){e.preventDefault();e.returnValue=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.campo){e.preventDefault();e.target.blur();return}if(e.key==='Enter'&&e.target.id==='qa'){e.preventDefault();addIdea(tab)}});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-p],[data-who],[data-soy],[data-mirar],[data-edit],[data-tab],[data-res],[data-unres],[data-add],[data-delidea],[data-gusto]');if(!t)return;
+  const t=e.target.closest('[data-p],[data-who],[data-soy],[data-mirar],[data-edit],[data-tab],[data-res],[data-unres],[data-add],[data-delidea],[data-gusto],[data-seguir]');if(!t)return;
+  if(t.dataset.seguir!==undefined){hecho=false;renderMain();scrollTo(0,0);return}
   if(t.dataset.add){addIdea(t.dataset.add);return}
   if(t.dataset.gusto){const g=t.dataset.gusto,on=!mDraft.gustos.includes(g);mDraft.gustos=on?[...mDraft.gustos,g]:mDraft.gustos.filter(x=>x!==g);t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);markDirty();return}
   if(t.dataset.delidea){delIdea(t.dataset.delidea);return}
-  if(t.dataset.p!==undefined){if(mode==='edit')return;if(mDirty&&t.dataset.p!==yo)toast('Ojo: aún no has enviado tus cambios');welcome=false;sel=t.dataset.p;tab='25';render()}
+  if(t.dataset.p!==undefined){if(mode==='edit')return;if(mDirty&&t.dataset.p!==yo)toast('Ojo: aún no has enviado tus cambios');hecho=false;welcome=false;scrollTo(0,0);sel=t.dataset.p;tab='25';render()}
   else if(t.dataset.who!==undefined){if(mode==='edit')return;welcome=true;render();scrollTo(0,0)}
   else if(t.dataset.soy){setYo(t.dataset.soy);welcome=false;sel=yo;tab='25';render();toast('¡Hola, '+(perfiles[yo]?.nombre||'')+'!')}
   else if(t.dataset.mirar!==undefined){welcome=false;sel=sel||order()[0]||null;render()}
